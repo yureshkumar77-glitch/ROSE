@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Rose Day 🌹</title>
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+  margin:0;min-height:100vh;
+  background:linear-gradient(135deg,#ff4b5c,#ff9a9e);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden
+}
+.rose{position:absolute;font-size:20px;animation:float 6s linear infinite;opacity:.8}
+@keyframes float{from{transform:translateY(100vh)}to{transform:translateY(-10vh)}}
+.card{
+  background:#fff;border-radius:20px;padding:26px;width:90%;max-width:380px;
+  text-align:center;box-shadow:0 25px 45px rgba(0,0,0,.25);
+  animation:pop .6s ease
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+h1{color:#e63946;margin:8px 0}
+h2{margin-top:12px;color:#444}
+p{color:#555;font-size:16px}
+.buttons{margin-top:22px;display:flex;justify-content:center;gap:16px}
+button{
+  border:none;padding:12px 24px;border-radius:30px;
+  font-size:16px;cursor:pointer;transition:.3s
+}
+.yes{background:#e63946;color:#fff}
+.yes:hover{transform:scale(1.1)}
+.no{background:#eee;position:relative}
+.result{display:none;margin-top:18px;font-size:18px;color:#e63946}
+
+/* debug panel */
+#debug{
+  position:fixed;bottom:10px;left:10px;right:10px;
+  max-height:35vh;overflow:auto;
+  background:rgba(0,0,0,.8);
+  color:#00ff9c;font-size:12px;
+  padding:8px;border-radius:8px;
+  z-index:9999;font-family:monospace
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Happy Rose Day 🌹</h1>
+  <p>This rose is just for you 🌹</p>
+  <h2>Will you accept it?</h2>
+
+  <div class="buttons">
+    <button class="yes" onclick="sayYes()">Accept Rose 🌹</button>
+    <button class="no" id="noBtn">No 🙈</button>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<div id="debug"><b>DEBUG LOG</b><br></div>
+
+<script>
+function debugLog(msg){
+  console.log(msg);
+  const d=document.getElementById("debug");
+  d.innerHTML+=msg+"<br>";
+  d.scrollTop=d.scrollHeight;
+}
+debugLog("Page loaded");
+</script>
+
+<script>
+const SHEET_API_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSf8WaCsOmFUED4OhHidkaqTi_yo72MiOxOHj-YTQn7AgtI5mA/formResponse"; // 👈 your URL
+
+function logResponse(answer) {
+  const payload = {
+    name: "Rose Day Page",
+    answer: answer,
+    userAgent: navigator.userAgent
+  };
+
+  fetch(SHEET_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => console.log("Logged:", data))
+  .catch(err => console.error("Log error:", err));
+}
+</script>
+
+
+
+<script>
+function logResponse(answer){
+  debugLog("logResponse → " + answer);
+
+  const data = new FormData();
+
+  // name (short answer)
+  data.append(ENTRY_NAME, "Rose Day Page");
+
+  // checkbox → MUST MATCH LABEL EXACTLY
+  data.append(
+    ENTRY_ANSWER,
+    answer === "YES" ? "yes" : "no"
+  );
+
+  // time → HH:mm ONLY
+  const now = new Date();
+  const timeValue =
+    now.getHours().toString().padStart(2,"0") + ":" +
+    now.getMinutes().toString().padStart(2,"0");
+
+  data.append(ENTRY_TIME, timeValue);
+
+  fetch(FORM_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: data
+  })
+  .then(()=>debugLog("Fetch sent"))
+  .catch(e=>debugLog("Fetch error: "+e));
+}
+</script>
+
+<script>
+function sayYes(){
+  debugLog("YES clicked");
+
+  document.body.style.pointerEvents="none";
+  setTimeout(()=>{
+    document.body.style.pointerEvents="auto";
+
+    for(let i=0;i<40;i++){
+      const r=document.createElement("div");
+      r.innerText="🌹";
+      r.style.position="fixed";
+      r.style.left="50vw";
+      r.style.top="50vh";
+      r.style.fontSize=Math.random()*20+20+"px";
+      r.style.transform=`translate(${Math.random()*500-250}px,${Math.random()*500-250}px)`;
+      r.style.transition="all 2.5s ease";
+      r.style.opacity=0;
+      document.body.appendChild(r);
+      setTimeout(()=>r.remove(),2600);
+    }
+
+    document.getElementById("result").style.display="block";
+    document.getElementById("result").innerText="She said YES 🌹💖";
+
+    logResponse("YES");
+  },1000);
+}
+</script>
+
+<script>
+const noBtn=document.getElementById("noBtn");
+const texts=["Nice try 😏","Nope 😂","Almost 😜","Try harder 😈","Illegal 🚫","Rose wins 🌹"];
+let tries=0;
+
+noBtn.addEventListener("mouseover",()=>{
+  tries++;
+  debugLog("NO hover "+tries);
+
+  noBtn.style.position="absolute";
+  noBtn.style.left=Math.random()*80+"vw";
+  noBtn.style.top=Math.random()*80+"vh";
+  noBtn.innerText=texts[Math.floor(Math.random()*texts.length)];
+
+  if(tries>=6){
+    debugLog("NO locked");
+    logResponse("NO");
+    noBtn.innerText="Okay… NO 😅";
+  }
+});
+</script>
+
+</body>
+</html>
